@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { AddItemModal } from "@/components/inventory/add-item-modal"
 import { toast } from "sonner"
 
-const categoryIcons: Record<string, any> = {
+const categoryIcons: Record<string, React.ElementType> = {
   'Sunet': Speaker,
   'Lumini': Lightbulb,
   'Ecrane LED': Tv,

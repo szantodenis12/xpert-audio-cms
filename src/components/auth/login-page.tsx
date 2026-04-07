@@ -25,7 +25,7 @@ export function LoginPage() {
     try {
       await login(email, password);
       toast.success("Acces autorizat. Bine ai revenit!");
-    } catch (error: any) {
+    } catch (error) {
       console.error("Login error:", error);
       toast.error("Credențiale invalide sau eroare de conexiune.");
     } finally {

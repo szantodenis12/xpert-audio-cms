@@ -145,8 +145,16 @@ export const exportTechnicalLoadout = (event: XpertEvent, allTeam: TeamMember[])
       styles: { fontSize: 9 }
     });
 
+interface jsPDFWithAutoTable extends jsPDF {
+  lastAutoTable?: {
+    finalY: number;
+  };
+}
+
     // Inventory Section
-    const nextY = (doc as any).lastAutoTable?.finalY ? (doc as any).lastAutoTable.finalY + 15 : 100;
+    const nextY = (doc as jsPDFWithAutoTable).lastAutoTable?.finalY 
+      ? (doc as jsPDFWithAutoTable).lastAutoTable!.finalY + 15 
+      : 100;
     doc.setFontSize(10);
     doc.setFont('helvetica', 'bold');
     doc.text('ECHIPAMENT PENTRU INCARCARE:', 20, nextY);

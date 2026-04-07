@@ -11,7 +11,7 @@ const Card = React.forwardRef<
       "rounded-2xl border border-border bg-card text-card-foreground shadow-sm",
       className
     )}
-    ...props
+    {...props}
   />
 ))
 Card.displayName = "Card"

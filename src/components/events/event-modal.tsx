@@ -73,7 +73,7 @@ export function EventModal({ event, isOpen, onClose, readOnly = false }: EventMo
   const handleUpdateStatus = async (status: string) => {
     if (!isAdmin) return;
     try {
-      await updateEvent(event.id, { status: status as any });
+      await updateEvent(event.id, { status: status as XpertEvent['status'] });
       toast.success(`Status actualizat la: ${status}`);
     } catch (error) {
       toast.error("Eroare la actualizarea statusului.");
@@ -192,7 +192,7 @@ export function EventModal({ event, isOpen, onClose, readOnly = false }: EventMo
                   key={tab}
                   variant="ghost" 
                   size="sm" 
-                  onClick={() => setActiveTab(tab as any)}
+                  onClick={() => setActiveTab(tab as 'info' | 'team' | 'inventory')}
                   className={cn(
                     "rounded-lg md:rounded-xl px-4 md:px-6 h-8 md:h-10 font-black text-[9px] md:text-sm uppercase tracking-wider md:tracking-normal flex-1 md:flex-none transition-all",
                     activeTab === tab ? "bg-primary text-white shadow-lg glow-blue hover:bg-primary" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
@@ -350,7 +350,7 @@ export function EventModal({ event, isOpen, onClose, readOnly = false }: EventMo
                         <Button 
                           key={s}
                           disabled={!isAdmin}
-                           onClick={() => handleUpdateStatus(s as any)}
+                           onClick={() => handleUpdateStatus(s)}
                           variant={event.status === s ? 'default' : 'outline'}
                           className={cn(
                             "rounded-lg font-bold h-10 px-4 text-xs transition-all border-white/10",
@@ -535,7 +535,6 @@ export function EventModal({ event, isOpen, onClose, readOnly = false }: EventMo
           
           {isAdmin ? (
             <>
-            <>
               <Button 
                 variant="ghost" 
                 onClick={handleDelete}
@@ -555,7 +554,6 @@ export function EventModal({ event, isOpen, onClose, readOnly = false }: EventMo
                   Confirmă
                 </Button>
               </div>
-            </>
             </>
           ) : (
             <div className="flex flex-col sm:flex-row items-center justify-between w-full gap-3">

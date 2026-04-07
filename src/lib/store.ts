@@ -86,21 +86,21 @@ export const useStore = create<AppState>()(
         // Listen to Events
         const unsubEvents = onSnapshot(
           query(collection(db, 'events'), orderBy('startDate', 'asc')), 
-          (snapshot: any) => {
-            const events = snapshot.docs.map((doc: any) => ({ ...doc.data(), id: doc.id } as XpertEvent));
+          (snapshot) => {
+            const events = snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id } as XpertEvent));
             set({ events });
           }
         );
 
         // Listen to Team
-        const unsubTeam = onSnapshot(collection(db, 'team'), (snapshot: any) => {
-          const team = snapshot.docs.map((doc: any) => ({ ...doc.data(), id: doc.id } as TeamMember));
+        const unsubTeam = onSnapshot(collection(db, 'team'), (snapshot) => {
+          const team = snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id } as TeamMember));
           set({ team });
         });
 
         // Listen to Inventory
-        const unsubInventory = onSnapshot(collection(db, 'inventory'), (snapshot: any) => {
-          const inventory = snapshot.docs.map((doc: any) => ({ ...doc.data(), id: doc.id } as InventoryItem));
+        const unsubInventory = onSnapshot(collection(db, 'inventory'), (snapshot) => {
+          const inventory = snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id } as InventoryItem));
           set({ inventory, isSyncing: false });
         });
 
