@@ -1,0 +1,17 @@
+# Firebase App Hosting configuration file.
+# Learn more at https://firebase.google.com/docs/app-hosting/configure
+
+kind: "AppStack"
+apiVersion: "v1"
+
+# Environment variables for the application.
+# env:
+#   - name: MY_VAR
+#     value: "my-value"
+
+# Runtime settings for the application.
+runConfig:
+  minInstances: 0
+  maxInstances: 10
+  memory: "512MiB"
+  cpu: 1
