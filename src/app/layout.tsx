@@ -1,17 +1,17 @@
 "use client"
 
-import * as React from "react"
-import { Outfit } from "next/font/google";
+import * as React from "react";
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
-import { Sidebar } from "@/components/layout/sidebar";
+import { Outfit } from "next/font/google";
 import { useStore } from "@/lib/store";
-import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
-import { Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Sidebar } from "@/components/layout/sidebar";
 import { LoginPage } from "@/components/auth/login-page";
+import { usePathname } from "next/navigation";
+import { Toaster as SonnerToaster } from "@/components/ui/sonner";
+import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -20,87 +20,94 @@ const outfit = Outfit({
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
-  const { initSync, user } = useStore();
-  const pathname = usePathname();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+}) {
+  const { user, initSync } = useStore();
   const [isMounted, setIsMounted] = React.useState(false);
-  const isPublicRoute = pathname === "/program";
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  const pathname = usePathname();
 
-  // Start real-time sync with Firestore on mount
   React.useEffect(() => {
     setIsMounted(true);
     const unsubscribe = initSync();
-    return () => unsubscribe();
-  }, []);
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
+  }, [initSync]);
 
-  // Close menu on route change
-  React.useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
+  const isPublicRoute = pathname === "/program";
+  const showAuthWall = !user && !isPublicRoute;
 
-  const showAuthWall = isMounted && !user && !isPublicRoute;
+  // Hydration guard to avoid mismatch between server and client
+  if (!isMounted) {
+    return (
+      <html lang="ro" className="dark">
+        <body className={`${outfit.variable} font-sans antialiased bg-slate-950`}>
+          <div className="h-screen flex items-center justify-center">
+             <div className="animate-pulse flex flex-col items-center gap-6">
+                <div className="relative w-24 h-24 opacity-20 grayscale">
+                  <Image 
+                    src="/logo-xpert.png" 
+                    alt="Loading" 
+                    fill 
+                    className="object-contain"
+                    priority
+                  />
+                </div>
+                <div className="h-1 w-40 bg-primary/10 rounded-full overflow-hidden relative">
+                  <div className="absolute inset-0 bg-primary/40 animate-[loading_1.5s_infinite_linear]" />
+                </div>
+             </div>
+          </div>
+        </body>
+      </html>
+    );
+  }
 
   return (
-    <html lang="ro" suppressHydrationWarning>
-      <head>
-        <title>Xpert Audio - Management Profesionist</title>
-        <meta name="description" content="Platformă de management pentru sunet, lumini, ecrane LED și producție evenimente." />
-      </head>
-      <body className={`${outfit.variable} font-sans antialiased premium-gradient min-h-screen`}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          disableTransitionOnChange
-        >
-          {isMounted ? (
-            showAuthWall ? (
+    <html lang="ro" className="dark">
+      <body className={`${outfit.variable} font-sans antialiased text-foreground selection:bg-primary/20`}>
+        <div className="relative min-h-screen bg-[#02040a] selection:bg-primary/30">
+          {/* Global Background elements */}
+          <div className="fixed inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(0,191,255,0.05)_0%,transparent_50%)] pointer-events-none" />
+          <div className="fixed inset-0 bg-grid-white/[0.02] bg-[size:40px_40px] pointer-events-none" />
+          
+          <main className="relative z-10">
+            {showAuthWall ? (
               <LoginPage />
             ) : (
-              <div className="flex h-screen overflow-hidden bg-transparent relative">
+              <>
                 {!isPublicRoute && user && (
                   <>
                     <Sidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
-                    {/* Mobile Header Stickey */}
-                    <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-slate-950/80 backdrop-blur-xl border-b border-white/5 z-40 flex items-center justify-between px-4">
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        onClick={() => setIsMobileMenuOpen(true)}
-                        className="h-10 w-10 rounded-xl hover:bg-white/10"
-                      >
-                        <Menu className="h-5 w-5 text-primary" />
+                    {/* Header Mobile */}
+                    <header className="lg:hidden fixed top-0 left-0 right-0 h-16 border-b border-white/5 glass z-40 px-4 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="h-8 w-8 rounded-lg bg-primary/10 p-1 flex items-center justify-center">
+                          <Image src="/logo-xpert.png" width={32} height={32} alt="Logo" className="object-contain" />
+                        </div>
+                        <span className="font-black tracking-tighter text-sm">Xpert Audio</span>
+                      </div>
+                      <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(true)}>
+                        <Menu className="h-5 w-5" />
                       </Button>
-                      
-                      <img src="/logo-xpert.png" alt="Logo" className="h-10 w-auto brightness-110 drop-shadow-[0_0_15px_rgba(0,191,255,0.3)]" />
-                      
-                      <div className="w-10" /> 
-                    </div>
+                    </header>
                   </>
                 )}
-                <main className={cn(
-                  "flex-1 overflow-y-auto w-full relative z-0 transition-all duration-300",
-                  (!isPublicRoute && user) ? "lg:pl-[18rem] pt-16 lg:pt-0" : "pl-0"
+                <div className={cn(
+                  "min-h-screen transition-all duration-500",
+                  (!isPublicRoute && user) ? "lg:pl-72 pt-16 lg:pt-0" : "pl-0"
                 )}>
-                  {children}
-                </main>
-              </div>
-            )
-          ) : (
-            /* Loading/Hydration State - Keep body structure to avoid Next.js error */
-            <div className="h-screen flex items-center justify-center bg-slate-950">
-               <div className="animate-pulse flex flex-col items-center gap-4">
-                  <img src="/logo-xpert.png" className="h-16 w-auto opacity-20 grayscale" alt="Loading" />
-                  <div className="h-1 w-32 bg-primary/10 rounded-full overflow-hidden">
-                    <div className="h-full bg-primary/40 animate-[loading_1.5s_infinite_linear]" />
+                  <div className="p-4 md:p-8">
+                    {children}
                   </div>
-               </div>
-            </div>
-          )}
-          <Toaster position="top-right" closeButton richColors />
-        </ThemeProvider>
+                </div>
+              </>
+            )}
+          </main>
+          <SonnerToaster richColors position="top-right" theme="dark" />
+        </div>
       </body>
     </html>
   );

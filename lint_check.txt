@@ -1,0 +1,86 @@
+
+F:\xpert audio platform\src\app\events\page.tsx
+   7:3  warning  'Filter' is defined but never used          @typescript-eslint/no-unused-vars
+  12:3  warning  'Users' is defined but never used           @typescript-eslint/no-unused-vars
+  15:3  warning  'MoreHorizontal' is defined but never used  @typescript-eslint/no-unused-vars
+
+F:\xpert audio platform\src\app\inventory\page.tsx
+   5:118  warning  'AlertCircle' is defined but never used          @typescript-eslint/no-unused-vars
+   5:142  warning  'Layers' is defined but never used               @typescript-eslint/no-unused-vars
+   5:150  warning  'ArrowUpRight' is defined but never used         @typescript-eslint/no-unused-vars
+  26:10   warning  'isDeleting' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  44:16   warning  'error' is defined but never used                @typescript-eslint/no-unused-vars
+
+F:\xpert audio platform\src\app\layout-wrapper.tsx
+  4:10  warning  'usePathname' is defined but never used  @typescript-eslint/no-unused-vars
+
+F:\xpert audio platform\src\app\layout.tsx
+  12:16  warning  'X' is defined but never used                                                                                                                                                                                                                                                            @typescript-eslint/no-unused-vars
+  37:6   warning  React Hook React.useEffect has a missing dependency: 'initSync'. Either include it or remove the dependency array                                                                                                                                                                        react-hooks/exhaustive-deps
+  77:23  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  95:19  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+F:\xpert audio platform\src\app\program\page.tsx
+  23:3   warning  'Activity' is defined but never used                                                                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+  24:3   warning  'Zap' is defined but never used                                                                                                                                                                                                                                                          @typescript-eslint/no-unused-vars
+  72:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+F:\xpert audio platform\src\app\settings\page.tsx
+  29:14  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+F:\xpert audio platform\src\app\team\page.tsx
+   5:42  warning  'Search' is defined but never used               @typescript-eslint/no-unused-vars
+   5:75  warning  'MoreVertical' is defined but never used         @typescript-eslint/no-unused-vars
+  13:18  warning  'setSearch' is assigned a value but never used   @typescript-eslint/no-unused-vars
+  16:10  warning  'isDeleting' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  34:16  warning  'error' is defined but never used                @typescript-eslint/no-unused-vars
+
+F:\xpert audio platform\src\components\auth\login-page.tsx
+   9:10  warning  'cn' is defined but never used                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+  28:21  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                 @typescript-eslint/no-explicit-any
+  52:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+F:\xpert audio platform\src\components\events\create-event-modal.tsx
+    5:13  warning  'Calendar' is defined but never used                                                                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+    5:59  warning  'Trash2' is defined but never used                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  178:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  178:21  warning  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                                                                                                                jsx-a11y/alt-text
+
+F:\xpert audio platform\src\components\events\event-modal.tsx
+    5:22  warning  'TeamMember' is defined but never used  @typescript-eslint/no-unused-vars
+   10:3   warning  'Users' is defined but never used       @typescript-eslint/no-unused-vars
+   78:14  warning  'error' is defined but never used       @typescript-eslint/no-unused-vars
+   92:14  warning  'error' is defined but never used       @typescript-eslint/no-unused-vars
+  110:14  warning  'error' is defined but never used       @typescript-eslint/no-unused-vars
+  121:14  warning  'error' is defined but never used       @typescript-eslint/no-unused-vars
+  132:14  warning  'error' is defined but never used       @typescript-eslint/no-unused-vars
+  151:14  warning  'error' is defined but never used       @typescript-eslint/no-unused-vars
+  298:40  warning  'e' is defined but never used           @typescript-eslint/no-unused-vars
+
+F:\xpert audio platform\src\components\inventory\add-item-modal.tsx
+  6:10  warning  'cn' is defined but never used  @typescript-eslint/no-unused-vars
+
+F:\xpert audio platform\src\components\layout\sidebar.tsx
+   4:10  warning  'useState' is defined but never used                                                                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+  14:3   warning  'User' is defined but never used                                                                                                                                                                                                                                                         @typescript-eslint/no-unused-vars
+  15:3   warning  'LogIn' is defined but never used                                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  38:11  warning  'isAdmin' is assigned a value but never used                                                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+  69:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+F:\xpert audio platform\src\components\team\add-member-modal.tsx
+  6:10  warning  'cn' is defined but never used  @typescript-eslint/no-unused-vars
+
+F:\xpert audio platform\src\components\ui\card.tsx
+  14:4  error  Parsing error: Identifier expected
+
+F:\xpert audio platform\src\lib\store.ts
+   89:22  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   90:52  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   96:73  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   97:48  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  102:83  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  103:53  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  248:20  warning  'state' is defined but never used         @typescript-eslint/no-unused-vars
+
+??? 53 problems (8 errors, 45 warnings)
+

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { ShieldCheck, LogIn, Activity, Zap, Lock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useStore } from "@/lib/store"
@@ -9,6 +10,7 @@ import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
 export function LoginPage() {
+  const router = useRouter();
   const { login } = useStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,6 +27,7 @@ export function LoginPage() {
     try {
       await login(email, password);
       toast.success("Acces autorizat. Bine ai revenit!");
+      router.push("/");
     } catch (error) {
       console.error("Login error:", error);
       toast.error("Credențiale invalide sau eroare de conexiune.");
