@@ -38,14 +38,14 @@ import { XpertEvent } from "@/lib/types"
 
 export default function Dashboard() {
   const { events, isAdmin } = useStore();
-  const [currentDate, setCurrentDate] = React.useState(new Date(2026, 3, 7)); // April 2026
+  const [currentDate, setCurrentDate] = React.useState(new Date());
   const [selectedEvent, setSelectedEvent] = React.useState<XpertEvent | null>(null);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = React.useState(false);
   
   const nextMonth = () => setCurrentDate(addMonths(currentDate, 1));
   const prevMonth = () => setCurrentDate(subMonths(currentDate, 1));
-  const goToToday = () => setCurrentDate(new Date(2026, 3, 7));
+  const goToToday = () => setCurrentDate(new Date());
 
   const [time, setTime] = React.useState(new Date());
 
@@ -78,7 +78,7 @@ export default function Dashboard() {
   }
 
   const upcomingEvents = events
-    .filter(e => parseISO(e.startDate) >= new Date(2026, 3, 7))
+    .filter(e => parseISO(e.startDate) >= new Date())
     .sort((a, b) => parseISO(a.startDate).getTime() - parseISO(b.startDate).getTime())
     .slice(0, 5);
 

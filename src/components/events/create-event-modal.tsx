@@ -3,22 +3,27 @@
 import * as React from "react"
 import { useStore } from "@/lib/store"
 import { X, Calendar, MapPin, Users, Package, Save, Plus, Trash2, ChevronRight, Info, Clock, Briefcase } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { cn, getAvailableQuantityForPeriod } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 
 export function CreateEventModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const { team, inventory, addEvent } = useStore();
-  const [formData, setFormData] = React.useState({
-    title: "",
-    client: "",
-    location: "",
-    description: "",
-    startDate: "2026-04-10T09:00",
-    endDate: "2026-04-10T18:00",
-    status: "Planificat" as const,
-    team: [] as string[],
-    inventory: [] as { id: string; name: string; quantity: number }[]
+  const { team, inventory, events, addEvent } = useStore();
+  const [showAllInventory, setShowAllInventory] = React.useState(false);
+  const [formData, setFormData] = React.useState(() => {
+    const tzOffset = (new Date()).getTimezoneOffset() * 60000;
+    const today = new Date(Date.now() - tzOffset).toISOString().split('T')[0];
+    return {
+      title: "",
+      client: "",
+      location: "",
+      description: "",
+      startDate: `${today}T09:00`,
+      endDate: `${today}T18:00`,
+      status: "Planificat" as const,
+      team: [] as string[],
+      inventory: [] as { id: string; name: string; quantity: number }[]
+    };
   });
 
   if (!isOpen) return null;
@@ -198,14 +203,15 @@ export function CreateEventModal({ isOpen, onClose }: { isOpen: boolean; onClose
                 <Package className="h-4 w-4 text-primary" />
                 <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Configurație Tehnică (Inventory)</label>
               </div>
-              <Button type="button" variant="ghost" className="text-primary font-black text-[9px] uppercase tracking-widest hover:bg-primary/10 rounded-xl px-4 h-10">
-                Explorer Inventar <ChevronRight className="h-3 w-3 ml-2" />
+              <Button type="button" variant="ghost" onClick={() => setShowAllInventory(!showAllInventory)} className="text-primary font-black text-[9px] uppercase tracking-widest hover:bg-primary/10 rounded-xl px-4 h-10">
+                {showAllInventory ? "Ascunde" : "Explorer Inventar"} <ChevronRight className={cn("h-3 w-3 ml-2 transition-transform", showAllInventory && "rotate-90")} />
               </Button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {inventory.slice(0, 6).map(item => {
+              {(showAllInventory ? inventory : inventory.slice(0, 6)).map(item => {
                 const allocated = formData.inventory.find(i => i.id === item.id);
                 const isActive = (allocated?.quantity || 0) > 0;
+                const availableQty = getAvailableQuantityForPeriod(item, events, formData.startDate, formData.endDate);
                 
                 return (
                   <div 
@@ -224,7 +230,9 @@ export function CreateEventModal({ isOpen, onClose }: { isOpen: boolean; onClose
                       </div>
                       <div>
                         <p className="text-xs font-black tracking-tight">{item.name}</p>
-                        <p className="text-[8px] uppercase font-black text-muted-foreground/40">{item.category}</p>
+                        <p className="text-[8px] uppercase font-black text-muted-foreground/60">
+                          {item.category} • <span className={availableQty === 0 ? "text-destructive" : "text-emerald-400"}>{availableQty}/{item.totalQuantity} disp.</span>
+                        </p>
                       </div>
                     </div>
                     
@@ -232,6 +240,7 @@ export function CreateEventModal({ isOpen, onClose }: { isOpen: boolean; onClose
                        <input 
                         type="number" 
                         min="0"
+                        max={availableQty}
                         placeholder="0"
                         className={cn(
                           "w-16 bg-black/40 border border-white/10 rounded-xl h-10 text-center text-xs font-black transition-all focus:border-primary focus:ring-0",
@@ -239,7 +248,11 @@ export function CreateEventModal({ isOpen, onClose }: { isOpen: boolean; onClose
                         )}
                         value={allocated?.quantity || ""}
                         onChange={(e) => {
-                          const qty = parseInt(e.target.value) || 0;
+                          let qty = parseInt(e.target.value) || 0;
+                          if (qty > availableQty) {
+                            qty = availableQty;
+                            if (qty === 0) toast.error("Echipamentul nu este disponibil în această perioadă.");
+                          }
                           if (qty > 0) {
                             setFormData({
                               ...formData,

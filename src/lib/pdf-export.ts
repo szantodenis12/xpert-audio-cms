@@ -123,10 +123,26 @@ export const exportTechnicalLoadout = (event: XpertEvent, allTeam: TeamMember[])
     doc.text(`EVENIMENT: ${normalizeText(event.title)}`, 20, 45);
     doc.text(`DATA: ${normalizeText(formatDate(event.startDate))}`, 20, 52);
 
+    let teamStartY = 65;
+    if (event.description) {
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text('NOTE PRODUCTIE:', 20, 62);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(80, 80, 80);
+      const description = normalizeText(event.description);
+      const splitDescription = doc.splitTextToSize(description, 170);
+      doc.text(splitDescription, 20, 68);
+      
+      const descHeight = splitDescription.length * 5;
+      teamStartY = 68 + descHeight + 10;
+    }
+
     // Team Section
+    doc.setTextColor(0, 0, 0);
     doc.setFontSize(10);
     doc.setFont('helvetica', 'bold');
-    doc.text('ECHIPA ALOCATA:', 20, 65);
+    doc.text('ECHIPA ALOCATA:', 20, teamStartY);
     
     const teamIds = event.team || [];
     const eventTeam = allTeam.filter(m => teamIds.includes(m.id));
@@ -137,7 +153,7 @@ export const exportTechnicalLoadout = (event: XpertEvent, allTeam: TeamMember[])
     ]);
 
     autoTable(doc, {
-      startY: 70,
+      startY: teamStartY + 5,
       head: [['Nume', 'Rol', 'Telefon']],
       body: teamData,
       theme: 'grid',

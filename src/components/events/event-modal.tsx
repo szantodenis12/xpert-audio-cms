@@ -21,7 +21,7 @@ import {
   Pencil,
   Check
 } from "lucide-react"
-import { cn, formatDate, formatTime } from "@/lib/utils"
+import { cn, formatDate, formatTime, getAvailableQuantityForPeriod } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { exportClientSummary, exportTechnicalLoadout } from "@/lib/pdf-export"
 import { toast } from "sonner"
@@ -33,8 +33,9 @@ interface EventModalProps {
   readOnly?: boolean;
 }
 
-export function EventModal({ event, isOpen, onClose, readOnly = false }: EventModalProps) {
-  const { team, inventory, isAdmin: storeIsAdmin, updateEvent, deleteEvent } = useStore();
+export function EventModal({ event: propEvent, isOpen, onClose, readOnly = false }: EventModalProps) {
+  const { events, team, inventory, isAdmin: storeIsAdmin, updateEvent, deleteEvent } = useStore();
+  const event = events.find(e => e.id === propEvent?.id) || propEvent;
   const isAdmin = storeIsAdmin && !readOnly;
   const [activeTab, setActiveTab] = React.useState<'info' | 'team' | 'inventory'>('info');
   const [isDeleting, setIsDeleting] = React.useState(false);
@@ -137,7 +138,18 @@ export function EventModal({ event, isOpen, onClose, readOnly = false }: EventMo
   const handleAddInventoryItem = async (item: InventoryItem) => {
     if (!isAdmin) return;
     try {
+      const availableQty = getAvailableQuantityForPeriod(item, events, event.startDate, event.endDate, event.id);
       const existing = event.inventory.find(i => i.id === item.id);
+      
+      if (existing && existing.quantity >= availableQty) {
+        toast.error(`Doar ${availableQty} buc. disponibile în această perioadă.`);
+        return;
+      }
+      if (!existing && availableQty < 1) {
+        toast.error("Echipamentul nu este disponibil în această perioadă.");
+        return;
+      }
+
       let updatedInventory;
       if (existing) {
         updatedInventory = event.inventory.map(i => 
@@ -463,19 +475,27 @@ export function EventModal({ event, isOpen, onClose, readOnly = false }: EventMo
 
               {showResourceSelector && isAdmin && (
                 <div className="bg-white/3 border border-white/5 rounded-3xl p-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 animate-in slide-in-from-top-4 duration-300">
-                  {inventory.map(item => (
+                  {inventory.map(item => {
+                    const availableQty = getAvailableQuantityForPeriod(item, events, event.startDate, event.endDate, event.id);
+                    return (
                     <button 
                       key={item.id}
                       onClick={() => handleAddInventoryItem(item)}
-                      className="group flex items-center justify-between p-4 rounded-2xl bg-white/2 border border-white/5 hover:border-primary/50 hover:bg-primary/10 transition-all"
+                      className="group flex flex-col items-start p-4 rounded-2xl bg-white/2 border border-white/5 hover:border-primary/50 hover:bg-primary/10 transition-all text-left"
                     >
-                      <div className="flex items-center gap-3">
-                        <Package className="h-4 w-4 text-primary" />
-                        <span className="text-xs font-bold truncate max-w-[100px]">{item.name}</span>
+                      <div className="flex items-center gap-3 w-full justify-between">
+                        <div className="flex items-center gap-3">
+                          <Package className="h-4 w-4 text-primary" />
+                          <span className="text-xs font-bold truncate max-w-[100px]">{item.name}</span>
+                        </div>
+                        <Plus className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                       </div>
-                      <Plus className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className={cn("text-[9px] uppercase font-black mt-2", availableQty === 0 ? "text-destructive" : "text-emerald-400")}>
+                        {availableQty}/{item.totalQuantity} disp.
+                      </span>
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
               <div className="glass-card rounded-2xl overflow-hidden border-white/5 overflow-x-auto">
@@ -488,7 +508,10 @@ export function EventModal({ event, isOpen, onClose, readOnly = false }: EventMo
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
-                    {event.inventory.map(item => (
+                    {event.inventory.map(item => {
+                      const fullItem = inventory.find(i => i.id === item.id);
+                      const availableQty = fullItem ? getAvailableQuantityForPeriod(fullItem, events, event.startDate, event.endDate, event.id) : 0;
+                      return (
                       <tr key={item.id} className="group hover:bg-white/2 transition-all">
                         <td className="px-3 md:px-6 py-2 md:py-4">
                           <div className="flex items-center gap-2 md:gap-4">
@@ -499,7 +522,32 @@ export function EventModal({ event, isOpen, onClose, readOnly = false }: EventMo
                           </div>
                         </td>
                         <td className="px-3 md:px-6 py-2 md:py-4">
-                          <p className="font-black text-xs md:text-base text-primary">{item.quantity} <span className="text-[7px] md:text-[8px] uppercase font-bold text-muted-foreground opacity-60">buc.</span></p>
+                          <div className="flex items-center gap-2">
+                            <input 
+                              type="number" 
+                              min="1"
+                              max={availableQty}
+                              className={cn(
+                                "w-16 bg-black/40 border border-white/10 rounded-xl h-8 md:h-10 text-center text-xs md:text-sm font-black focus:border-primary focus:ring-0 transition-all text-primary",
+                                !isAdmin && "opacity-50 cursor-not-allowed"
+                              )}
+                              value={item.quantity}
+                              disabled={!isAdmin}
+                              onChange={async (e) => {
+                                let qty = parseInt(e.target.value) || 1;
+                                if (qty > availableQty) {
+                                  qty = availableQty;
+                                  toast.error(`Doar ${availableQty} buc. disponibile.`);
+                                }
+                                if (!isAdmin || !event) return;
+                                const updatedInventory = event.inventory.map(i => 
+                                  i.id === item.id ? { ...i, quantity: qty } : i
+                                );
+                                await updateEvent(event.id, { inventory: updatedInventory });
+                              }}
+                            />
+                            <span className="text-[7px] md:text-[8px] uppercase font-bold text-muted-foreground opacity-60">buc.</span>
+                          </div>
                         </td>
                         {isAdmin && (
                           <td className="px-3 md:px-6 py-2 md:py-4 text-right">
@@ -514,7 +562,8 @@ export function EventModal({ event, isOpen, onClose, readOnly = false }: EventMo
                           </td>
                         )}
                       </tr>
-                    ))}
+                      );
+                    })}
                     {event.inventory.length === 0 && (
                       <tr>
                         <td colSpan={3} className="px-10 py-20 text-center text-muted-foreground font-bold italic">

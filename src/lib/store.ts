@@ -4,6 +4,7 @@ import { XpertEvent, TeamMember, InventoryItem } from './types';
 import { db, auth } from './firebase';
 import { 
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
   User
@@ -68,7 +69,24 @@ export const useStore = create<AppState>()(
       setIsSyncing: (isSyncing) => set({ isSyncing }),
 
       login: async (email, pass) => {
-        await signInWithEmailAndPassword(auth, email, pass);
+        try {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } catch (error: any) {
+          // Firebase returnează invalid-credential fie dacă parola e greșită, fie dacă user-ul nu există
+          if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found') {
+            try {
+              await createUserWithEmailAndPassword(auth, email, pass);
+              console.log("Cont creat automat cu succes.");
+            } catch (createError: any) {
+              if (createError.code === 'auth/email-already-in-use') {
+                throw error; // Parola a fost greșită
+              }
+              throw createError;
+            }
+          } else {
+            throw error;
+          }
+        }
       },
 
       logout: async () => {
